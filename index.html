@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Docker Interview Practice Exam — SSL Cloud</title>
+  <style>
+    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body { margin: 0; background: #f4f6f9; color: #1f2937; }
+    header { background: #fff; padding: 14px 28px; border-bottom: 1px solid #e5e7eb; font-weight: 600; font-size: 16px; display: flex; justify-content: space-between; align-items: center; }
+    header span { font-size: 13px; color: #6b7280; font-weight: 500; }
+    .container { max-width: 1120px; margin: 28px auto; padding: 0 20px; display: grid; grid-template-columns: 1fr 290px; gap: 22px; }
+    .card { background: #fff; border-radius: 10px; padding: 26px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); border: 1px solid #e5e7eb; }
+    .q-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .badge { font-size: 12px; padding: 4px 10px; border-radius: 999px; background: #eef2ff; color: #4338ca; font-weight: 500; }
+    .badge-gray { background: #f3f4f6; color: #4b5563; }
+    .question-text { font-size: 18px; font-weight: 600; margin: 16px 0 20px; line-height: 1.45; }
+    .option { display: flex; align-items: center; gap: 12px; padding: 13px 16px; border: 1px solid #d1d5db; border-radius: 8px; margin-bottom: 12px; cursor: pointer; transition: 0.15s; }
+    .option:hover { background: #f9fafb; border-color: #6366f1; }
+    .option.selected { border-color: #4f46e5; background: #eef2ff; }
+    .option input { accent-color: #4f46e5; width: 16px; height: 16px; cursor: pointer; }
+    .opt-label { font-weight: 700; color: #4f46e5; min-width: 20px; }
+    .actions { display: flex; justify-content: space-between; align-items: center; margin-top: 24px; padding-top: 18px; border-top: 1px solid #f3f4f6; gap: 10px; flex-wrap: wrap; }
+    .btn { padding: 9px 18px; border-radius: 7px; border: 1px solid #d1d5db; background: #fff; font-weight: 600; cursor: pointer; font-size: 14px; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: #4f46e5; color: #fff; border-color: #4f46e5; }
+    .btn-primary:hover { background: #4338ca; }
+    .btn-review { background: #fef3c7; border-color: #f59e0b; color: #92400e; }
+    .btn-review.active { background: #f59e0b; color: #fff; }
+    .btn-submit { width: 100%; background: #16a34a; color: #fff; border: none; padding: 11px; border-radius: 7px; font-weight: 600; font-size: 14px; cursor: pointer; margin-top: 16px; }
+    .btn-submit:hover { background: #15803d; }
+    .nav-title { font-size: 13px; font-weight: 700; letter-spacing: 0.5px; color: #374151; margin-bottom: 14px; }
+    .grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 16px; max-height: 360px; overflow-y: auto; padding: 2px; }
+    .q-btn { height: 34px; border-radius: 6px; border: 1px solid #d1d5db; background: #fff; font-weight: 600; font-size: 12px; cursor: pointer; color: #374151; }
+    .q-btn.current { outline: 2px solid #4f46e5; outline-offset: 1px; }
+    .q-btn.answered { background: #4f46e5; color: #fff; border-color: #4f46e5; }
+    .q-btn.marked { background: #fef3c7; border-color: #f59e0b; color: #92400e; }
+    .legend { font-size: 12px; color: #4b5563; display: flex; flex-direction: column; gap: 6px; padding-bottom: 12px; border-bottom: 1px solid #e5e7eb; margin-bottom: 12px; }
+    .dot { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: middle; }
+    .stats { font-size: 13px; line-height: 1.8; color: #374151; }
+    .result-box { text-align: center; padding: 20px 0; }
+    .score { font-size: 38px; font-weight: 700; color: #4f46e5; margin: 10px 0; }
+    .review-item { text-align: left; border-top: 1px solid #e5e7eb; padding: 14px 0; font-size: 14px; line-height: 1.5; }
+    .correct { color: #16a34a; font-weight: 600; }
+    .wrong { color: #dc2626; font-weight: 600; }
+    @media (max-width: 820px) { .container { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+
+<header>
+  <div>Docker Interview Practice Exam (50 Questions)</div>
+  <span>SSL Cloud</span>
+</header>
+
+<div class="container">
+  <div class="card" id="main-card"></div>
+
+  <div class="card">
+    <div class="nav-title">QUESTION NAVIGATOR</div>
+    <div class="grid" id="nav-grid"></div>
+    <div class="legend">
+      <div><span class="dot" style="background:#4f46e5;"></span>Answered</div>
+      <div><span class="dot" style="background:#fef3c7;border:1px solid #f59e0b;"></span>Marked for review</div>
+      <div><span class="dot" style="background:#fff;border:1px solid #d1d5db;"></span>Unanswered</div>
+    </div>
+    <div class="stats" id="stats"></div>
+    <button class="btn-submit" id="submit-btn" onclick="submitExam()">Submit Exam</button>
+  </div>
+</div>
+
+<script>
+  const questions = [
+    { topic: "Architecture", question: "What is the key difference between a Docker container and a Virtual Machine (VM)?", options: ["Containers include a full guest OS; VMs share the host kernel", "Containers share the host OS kernel; VMs run a full guest OS via a hypervisor", "Containers can only run on Linux; VMs only on Windows", "VMs are faster to start than containers"], answer: 1 },
+    { topic: "Architecture", question: "Which Linux kernel features primarily provide process isolation and resource limits for Docker containers?", options: ["SELinux and iptables", "Namespaces and cgroups", "cron and systemd", "fstab and LVM"], answer: 1 },
+    { topic: "Architecture", question: "Which component manages Docker objects (images, containers, networks, volumes) via the REST API?", options: ["Docker CLI", "dockerd (Docker Daemon)", "Docker Hub", "Docker Compose"], answer: 1 },
+    { topic: "Architecture", question: "Which OCI-compliant low-level container runtime does Docker use by default to actually create and run containers?", options: ["containerd", "runc", "podman", "systemd"], answer: 1 },
+    { topic: "Images & Layers", question: "How are Docker images structured internally?", options: ["As a single monolithic binary file", "As a stack of read-only layered filesystems", "As a collection of virtual disk (.vmdk) files", "As a database of source code scripts"], answer: 1 },
+    { topic: "Images & Layers", question: "Which Dockerfile instructions create a new image layer?", options: ["ENV, LABEL, EXPOSE", "RUN, COPY, ADD", "CMD, ENTRYPOINT, WORKDIR", "USER, VOLUME, ARG"], answer: 1 },
+    { topic: "Dockerfile", question: "What is the difference between COPY and ADD in a Dockerfile?", options: ["COPY is deprecated; ADD is preferred for all tasks", "ADD can extract local tar archives and fetch remote URLs; COPY only copies local files/directories", "COPY runs at runtime; ADD runs at build time", "There is no difference between them"], answer: 1 },
+    { topic: "Dockerfile", question: "What happens if a Dockerfile contains multiple CMD instructions?", options: ["All of them execute sequentially", "Docker throws a syntax error during build", "Only the last CMD instruction takes effect", "Only the first CMD instruction takes effect"], answer: 2 },
+    { topic: "Dockerfile", question: "How do ENTRYPOINT and CMD work together when both are defined in exec form?", options: ["CMD overrides ENTRYPOINT completely", "CMD provides default arguments to ENTRYPOINT", "ENTRYPOINT is ignored if CMD is present", "Both execute as separate containers"], answer: 1 },
+    { topic: "Dockerfile", question: "What is the main difference between ARG and ENV in a Dockerfile?", options: ["ARG is only available during image build; ENV persists in the built image and running containers", "ENV is only for build time; ARG is for runtime", "ARG can only store numbers; ENV stores strings", "They are completely identical"], answer: 0 },
+    { topic: "Dockerfile", question: "Why should you use multi-stage builds in Docker?", options: ["To run multiple applications in one container", "To reduce final image size by keeping build tools out of the production image", "To bypass Docker Hub rate limits", "To enable automatic container restarts"], answer: 1 },
+    { topic: "Dockerfile", question: "What is the purpose of a .dockerignore file?", options: ["To hide containers from 'docker ps'", "To exclude specified files/folders from the build context sent to the Docker daemon", "To prevent Docker from pulling base images", "To disable logging for specific files"], answer: 1 },
+    { topic: "Dockerfile", question: "What does the EXPOSE 8080 instruction in a Dockerfile actually do?", options: ["Automatically publishes port 8080 on the host machine", "Documents which port the container listens on at runtime", "Opens port 8080 in the host firewall", "Encrypts traffic on port 8080"], answer: 1 },
+    { topic: "Dockerfile", question: "Which form of CMD/ENTRYPOINT is recommended so the app runs as PID 1 and receives OS signals properly?", options: ["Shell form: CMD nginx -g 'daemon off;'", "Exec form: CMD [\"nginx\", \"-g\", \"daemon off;\"]", "Inline form: CMD = nginx", "Script form: CMD ./start.sh"], answer: 1 },
+    { topic: "Dockerfile", question: "How can you optimize Docker layer caching for a Node.js or Python app?", options: ["Put COPY . . at the very top of the Dockerfile", "Copy dependency files (package.json/requirements.txt) and install them before copying the rest of the source code", "Use --no-cache on every build", "Combine everything into one single line"], answer: 1 },
+    { topic: "Containers", question: "Which command shows all containers, including stopped ones?", options: ["docker ps", "docker ps -a", "docker list --all", "docker images -a"], answer: 1 },
+    { topic: "Containers", question: "What is the difference between 'docker stop' and 'docker kill'?", options: ["docker stop deletes the container; docker kill pauses it", "docker stop sends SIGTERM (graceful shutdown) then SIGKILL; docker kill sends SIGKILL immediately", "docker kill is safer for databases", "They send the exact same signal"], answer: 1 },
+    { topic: "Containers", question: "Which flag automatically removes a container's filesystem once the container exits?", options: ["-d", "-it", "--rm", "--prune"], answer: 2 },
+    { topic: "Containers", question: "How do you open an interactive bash shell inside a running container named 'webapp'?", options: ["docker run -it webapp bash", "docker exec -it webapp bash", "docker attach webapp bash", "docker ssh webapp"], answer: 1 },
+    { topic: "Containers", question: "What does 'docker run -d -p 8080:80 nginx' do?", options: ["Runs nginx in foreground mapping host port 80 to container port 8080", "Runs nginx in detached mode mapping host port 8080 to container port 80", "Exposes port 8080 only inside the container", "Builds an nginx image on port 8080"], answer: 1 },
+    { topic: "Containers", question: "Which restart policy restarts a container on failure or reboot UNLESS the user manually stopped it?", options: ["always", "on-failure", "unless-stopped", "no"], answer: 2 },
+    { topic: "Containers", question: "Which command displays live CPU, memory, and network usage of running containers?", options: ["docker top", "docker stats", "docker info", "docker df"], answer: 1 },
+    { topic: "Containers", question: "Which command displays the running processes inside a specific container?", options: ["docker ps <container>", "docker top <container>", "docker inspect <container>", "docker logs <container>"], answer: 1 },
+    { topic: "Containers", question: "What happens to data written inside a container's writable layer when the container is removed?", options: ["It is automatically backed up to /var/lib/docker/volumes", "It is permanently deleted with the container", "It moves to the base image", "It stays on the host /tmp directory"], answer: 1 },
+    { topic: "Storage", question: "Which storage type is managed directly by Docker and stored under /var/lib/docker/volumes/ on Linux?", options: ["Bind mount", "Named Volume", "tmpfs mount", "NFS share"], answer: 1 },
+    { topic: "Storage", question: "When should you use a tmpfs mount in Docker?", options: ["For storing database backups permanently", "For storing sensitive or temporary data in host memory without writing it to disk", "For sharing logs across multiple hosts", "For mounting source code during development"], answer: 1 },
+    { topic: "Storage", question: "What is a key difference between a bind mount and a named volume?", options: ["Bind mounts map a specific host file/directory path; named volumes are managed by Docker", "Named volumes only work on Windows", "Bind mounts are always faster and safer for production databases", "Named volumes cannot be shared between containers"], answer: 0 },
+    { topic: "Storage", question: "What does 'docker system df' display?", options: ["Disk usage of the host OS only", "Docker disk usage by images, containers, volumes, and build cache", "Network bandwidth per container", "List of dangling volumes only"], answer: 1 },
+    { topic: "Storage", question: "What happens when you run 'docker volume prune'?", options: ["Deletes all volumes including those used by running containers", "Removes all unused local anonymous/named volumes not attached to any container", "Compresses existing volumes", "Backs up all volumes to Docker Hub"], answer: 1 },
+    { topic: "Networking", question: "Which is the default network driver used when you run a container without specifying --network?", options: ["host", "none", "bridge", "overlay"], answer: 2 },
+    { topic: "Networking", question: "What advantage does a user-defined bridge network have over the default bridge network?", options: ["It bypasses the host kernel", "It provides automatic DNS resolution between containers by container name", "It exposes all ports to the internet automatically", "It only allows one container per host"], answer: 1 },
+    { topic: "Networking", question: "Which Docker network driver removes network isolation between the container and the Docker host?", options: ["bridge", "host", "overlay", "macvlan"], answer: 1 },
+    { topic: "Networking", question: "Which network driver enables multi-host container communication (e.g., in Docker Swarm)?", options: ["bridge", "host", "overlay", "none"], answer: 2 },
+    { topic: "Networking", question: "What does '--network none' do for a container?", options: ["Connects it to the default bridge", "Disables all external networking (only loopback interface exists)", "Assigns a public IP address", "Uses the host's DNS only"], answer: 1 },
+    { topic: "Networking", question: "Which command shows all Docker networks on the host?", options: ["docker net show", "docker network ls", "docker ls net", "docker inspect network"], answer: 1 },
+    { topic: "Docker Compose", question: "What is the primary use of Docker Compose?", options: ["To build a single Linux kernel module", "To define and run multi-container applications using a YAML file", "To replace the Docker daemon", "To scan images for CVEs"], answer: 1 },
+    { topic: "Docker Compose", question: "Which command starts all services defined in compose.yaml in the background and rebuilds images if needed?", options: ["docker compose start --build", "docker compose up -d --build", "docker compose run -d", "docker compose deploy"], answer: 1 },
+    { topic: "Docker Compose", question: "What is the difference between 'docker compose stop' and 'docker compose down'?", options: ["stop deletes volumes; down only pauses containers", "stop halts containers without removing them; down stops and removes containers and default networks", "They do the exact same thing", "down only works in Docker Swarm"], answer: 1 },
+    { topic: "Docker Compose", question: "Which flag in 'docker compose down' also removes named volumes declared in the compose file?", options: ["--rm", "-v (or --volumes)", "--all", "--force"], answer: 1 },
+    { topic: "Docker Compose", question: "What does 'depends_on' in Docker Compose guarantee by default (without healthcheck conditions)?", options: ["The dependent app is completely ready to accept traffic", "Startup order only—one container starts before another", "Database schema migrations are finished", "Network latency is zero"], answer: 1 },
+    { topic: "Images & Registry", question: "What is a 'dangling' Docker image?", options: ["An image older than 30 days", "An untagged image (<none>:<none>) not referenced by any container or newer tag", "An image with a security vulnerability", "A private image on Docker Hub"], answer: 1 },
+    { topic: "Images & Registry", question: "Which command renames or assigns a repository tag 'myrepo/app:v1' to an existing image 'app:latest'?", options: ["docker rename app:latest myrepo/app:v1", "docker tag app:latest myrepo/app:v1", "docker label app:latest myrepo/app:v1", "docker alias app:latest myrepo/app:v1"], answer: 1 },
+    { topic: "Images & Registry", question: "Which command exports a Docker image to a .tar archive so it can be transferred offline?", options: ["docker export", "docker save -o app.tar app:v1", "docker commit app:v1 app.tar", "docker push app.tar"], answer: 1 },
+    { topic: "Images & Registry", question: "Which command loads an image back from a .tar archive created by 'docker save'?", options: ["docker import app.tar", "docker load -i app.tar", "docker restore app.tar", "docker pull app.tar"], answer: 1 },
+    { topic: "Security", question: "What is a best practice for reducing security risk inside a Docker container?", options: ["Run processes as root user", "Run processes as a non-root user using the USER instruction", "Mount the host root (/) filesystem as read-write", "Use --privileged on all containers"], answer: 1 },
+    { topic: "Security", question: "Why should you avoid mounting '/var/run/docker.sock' inside untrusted containers?", options: ["It slows down network performance", "It gives the container full control over the host Docker daemon (effectively root-level access)", "It deletes container logs", "It prevents image pulls"], answer: 1 },
+    { topic: "Security", question: "What does the '--read-only' flag do in 'docker run'?", options: ["Prevents reading logs", "Mounts the container's root filesystem as read-only", "Blocks all incoming HTTP POST requests", "Locks the Dockerfile from editing"], answer: 1 },
+    { topic: "Troubleshooting", question: "A container exits immediately with exit code 137. What is the most common cause?", options: ["Syntax error in Dockerfile", "Container was killed by SIGKILL (often due to Out Of Memory / OOM killer)", "Port is already in use", "Missing .dockerignore file"], answer: 1 },
+    { topic: "Troubleshooting", question: "Which command gives detailed low-level JSON configuration (IP, mounts, env vars, state) of a container?", options: ["docker logs <container>", "docker inspect <container>", "docker stats <container>", "docker history <container>"], answer: 1 },
+    { topic: "Troubleshooting", question: "Which command shows the history and size of each layer in a Docker image?", options: ["docker inspect <image>", "docker history <image>", "docker layers <image>", "docker info <image>"], answer: 1 }
+  ];
+
+  let current = 0;
+  let answers = new Array(questions.length).fill(null);
+  let marked = new Array(questions.length).fill(false);
+  let submitted = false;
+  const labels = ["A", "B", "C", "D"];
+
+  function render() {
+    renderNavigator();
+    if (submitted) return;
+
+    const q = questions[current];
+    const card = document.getElementById("main-card");
+    card.innerHTML = `
+      <div class="q-header">
+        <div><strong>Question ${current + 1} of ${questions.length}</strong></div>
+        <span class="badge">${q.topic}</span>
+      </div>
+      <span class="badge badge-gray">Single answer</span>
+      <div class="question-text">${q.question}</div>
+      <div>
+        ${q.options.map((opt, idx) => `
+          <label class="option ${answers[current] === idx ? 'selected' : ''}" onclick="selectOption(${idx})">
+            <input type="radio" name="opt" ${answers[current] === idx ? 'checked' : ''} />
+            <span class="opt-label">${labels[idx]}.</span>
+            <span>${opt}</span>
+          </label>
+        `).join("")}
+      </div>
+      <div class="actions">
+        <div>
+          <button class="btn" onclick="prevQ()" ${current === 0 ? 'disabled' : ''}>&larr; Previous</button>
+          <button class="btn btn-review ${marked[current] ? 'active' : ''}" onclick="toggleMark()">
+            ${marked[current] ? 'Unmark review' : 'Mark for review'}
+          </button>
+        </div>
+        <button class="btn btn-primary" onclick="nextQ()" ${current === questions.length - 1 ? 'disabled' : ''}>Next &rarr;</button>
+      </div>
+    `;
+  }
+
+  function renderNavigator() {
+    const grid = document.getElementById("nav-grid");
+    grid.innerHTML = questions.map((_, i) => {
+      let cls = "q-btn";
+      if (i === current && !submitted) cls += " current";
+      if (marked[i]) cls += " marked";
+      else if (answers[i] !== null) cls += " answered";
+      return `<button class="${cls}" onclick="goTo(${i})">${i + 1}</button>`;
+    }).join("");
+
+    const ansCount = answers.filter(a => a !== null).length;
+    const markCount = marked.filter(Boolean).length;
+    document.getElementById("stats").innerHTML = `
+      <div>Total: <strong>${questions.length}</strong></div>
+      <div>Answered: <strong>${ansCount}</strong></div>
+      <div>Marked: <strong>${markCount}</strong></div>
+      <div>Unanswered: <strong>${questions.length - ansCount}</strong></div>
+    `;
+  }
+
+  function selectOption(idx) {
+    answers[current] = idx;
+    render();
+  }
+  function toggleMark() {
+    marked[current] = !marked[current];
+    render();
+  }
+  function goTo(i) {
+    if (submitted) return;
+    current = i;
+    render();
+  }
+  function prevQ() { if (current > 0) { current--; render(); } }
+  function nextQ() { if (current < questions.length - 1) { current++; render(); } }
+
+  function submitExam() {
+    if (!submitted && !confirm("Kya aap exam submit karna chahte hain?")) return;
+    submitted = true;
+    document.getElementById("submit-btn").style.display = "none";
+
+    let score = 0;
+    const reviewHTML = questions.map((q, i) => {
+      const isRight = answers[i] === q.answer;
+      if (isRight) score++;
+      const userText = answers[i] !== null ? `${labels[answers[i]]}. ${q.options[answers[i]]}` : "Not answered";
+      const rightText = `${labels[q.answer]}. ${q.options[q.answer]}`;
+      return `
+        <div class="review-item">
+          <div><strong>Q${i + 1}:</strong> ${q.question}</div>
+          <div class="${isRight ? 'correct' : 'wrong'}">Aapka jawab: ${userText}</div>
+          ${!isRight ? `<div class="correct">Sahi jawab: ${rightText}</div>` : ''}
+        </div>
+      `;
+    }).join("");
+
+    const pct = Math.round((score / questions.length) * 100);
+    document.getElementById("main-card").innerHTML = `
+      <div class="result-box">
+        <h2>Exam Result</h2>
+        <div class="score">${score} / ${questions.length} (${pct}%)</div>
+        <button class="btn btn-primary" onclick="location.reload()">Restart Exam</button>
+      </div>
+      ${reviewHTML}
+    `;
+    renderNavigator();
+  }
+
+  render();
+</script>
+</body>
+</html>
